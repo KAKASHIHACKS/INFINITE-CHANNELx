@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Fire Hub - Your Journey to Infinity</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- Global Styles & Variables --- */
+        :root {
+            --primary-color: #00ffcc; /* Bright Cyan */
+            --secondary-color: #ff00ff; /* Neon Magenta */
+            --accent-color: #ffaa00; /* Golden Yellow */
+            --bg-color: #0a0a0f;
+            --card-bg: #1a1a2e;
+            --text-color: #e0e0e0;
+            --heading-font: 'Orbitron', sans-serif;
+            --body-font: 'Exo 2', sans-serif;
+            --terminal-font: 'Share Tech Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--body-font);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative; /* For the particle background */
+        }
+
+        /* --- Import Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;700&family=Share+Tech+Mono&display=swap');
+
+        /* --- Animated Particle Background --- */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        /* --- Reusable Components --- */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: 100px 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: var(--heading-font);
+            font-size: 3rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 50px auto;
+            color: #b0b0b0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 35px;
+            font-family: var(--heading-font);
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid var(--primary-color);
+            background-color: transparent;
+            color: var(--primary-color);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            cursor: pointer;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 255, 204, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            color: #fff;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 25px rgba(255, 0, 255, 0.4), inset 0 0 15px rgba(0, 255, 204, 0.2);
+            transform: translateY(-3px);
+        }
+
+        /* --- Scroll Animations --- */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.23, 1, 0.320, 1), transform 0.8s cubic-bezier(0.23, 1, 0.320, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* --- Glitch Effect on Scroll --- */
+        .glitch-on-scroll {
+            position: relative;
+            color: white;
+            animation: none;
+        }
+        .glitch-on-scroll.visible {
+            animation: glitch-skew 1s infinite linear alternate-reverse;
+        }
+        .glitch-on-scroll::before,
+        .glitch-on-scroll::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .glitch-on-scroll.visible::before {
+            animation: glitch-1 0.5s infinite linear alternate-reverse;
+            color: var(--primary-color);
+            opacity: 0.8;
+        }
+        .glitch-on-scroll.visible::after {
+            animation: glitch-2 0.5s infinite linear alternate-reverse;
+            color: var(--secondary-color);
+            opacity: 0.8;
+        }
+
+        @keyframes glitch-1 {
+            0% { clip-path: inset(20% 0 30% 0); transform: translate(-2px, 2px); }
+            20% { clip-path: inset(50% 0 20% 0); transform: translate(2px, -2px); }
+            40% { clip-path: inset(10% 0 60% 0); transform: translate(-2px, 2px); }
+            60% { clip-path: inset(70% 0 10% 0); transform: translate(2px, -2px); }
+            80% { clip-path: inset(40% 0 40% 0); transform: translate(-2px, 2px); }
+            100% { clip-path: inset(80% 0 5% 0); transform: translate(2px, -2px); }
+        }
+        @keyframes glitch-2 {
+            0% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -1px); }
+            20% { clip-path: inset(10% 0 70% 0); transform: translate(-2px, 1px); }
+            40% { clip-path: inset(80% 0 5% 0); transform: translate(2px, -1px); }
+            60% { clip-path: inset(20% 0 50% 0); transform: translate(-2px, 1px); }
+            80% { clip-path: inset(50% 0 20% 0); transform: translate(2px, -1px); }
+            100% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 1px); }
+        }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-2deg); }
+            40% { transform: skew(1deg); }
+            60% { transform: skew(-1deg); }
+            80% { transform: skew(0.5deg); }
+            100% { transform: skew(0deg); }
+        }
+
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(ellipse at center, rgba(26, 26, 46, 0.5) 0%, rgba(10, 10, 15, 0.9) 100%), url('https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?q=80&w=2070') no-repeat center center/cover;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-family: var(--heading-font);
+            font-size: 4.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            position: relative;
+            color: #fff;
+            letter-spacing: 3px;
+        }
+
+        .infinity-symbol {
+            display: inline-block;
+            color: var(--accent-color);
+            animation: rotate 4s linear infinite;
+            font-size: 1.2em;
+            vertical-align: middle;
+            margin: 0 10px;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            color: #b0b0b0;
+        }
+
+        /* --- Features Section --- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .feature-card {
+            background-color: var(--card-bg);
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            padding: 40px 30px;
+            border-radius: 15px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before, .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 204, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+        
+        .feature-card::after {
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: top 0.3s;
+        }
+
+        .feature-card:hover::after {
+            top: calc(100% - 2px);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 255, 204, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotateY(360deg);
+        }
+
+        .feature-card h3 {
+            font-family: var(--heading-font);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        /* --- Protocols / Guidelines Section --- */
+        .protocols {
+            background-color: #0f0f1e;
+            border-top: 1px solid rgba(255, 0, 255, 0.3);
+            border-bottom: 1px solid rgba(255, 0, 255, 0.3);
+        }
+        .protocols-list {
+            list-style: none;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        .protocols-list li {
+            background: var(--card-bg);
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .protocols-list li:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(255, 0, 255, 0.2);
+        }
+        .protocols-list i {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+            margin-right: 20px;
+        }
+
+        /* --- Giveaway Section --- */
+        .giveaway {
+            background-color: #0f0f1e;
+        }
+
+        .gift-box-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+        }
+
+        .gift-box {
+            font-size: 5rem;
+            color: var(--accent-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: float 3s ease-in-out infinite;
+            position: relative;
+        }
+        .gift-box:nth-child(2) { animation-delay: 0.5s; }
+        .gift-box:nth-child(3) { animation-delay: 1s; }
+        
+        .gift-box::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, var(--accent-color), transparent);
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .gift-box:hover::after {
+            opacity: 0.4;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .gift-box:hover {
+            transform: scale(1.2) rotate(10deg);
+            filter: drop-shadow(0 0 25px var(--accent-color));
+        }
+
+        /* --- Unlock Animation */
+        .gift-box.unlocking {
+            animation: shake 0.5s, flash 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px) rotate(-5deg); }
+            20%, 40%, 60%, 80% { transform: translateX(10px) rotate(5deg); }
+        }
+        @keyframes flash {
+            0%, 100% { filter: brightness(1) drop-shadow(0 0 25px var(--accent-color)); }
+            50% { filter: brightness(2) drop-shadow(0 0 40px #fff); }
+        }
+
+
+        /* --- Hacking/Terminal Section --- */
+        .terminal-section {
+            background-color: rgba(10, 10, 20, 0.8);
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 800px;
+            margin: 50px auto;
+            border: 1px solid var(--primary-color);
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.3), inset 0 0 15px rgba(0, 255, 204, 0.1);
+            text-align: left;
+            backdrop-filter: blur(5px);
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .dot-red { background-color: #ff5f56; }
+        .dot-yellow { background-color: #ffbd2e; }
+        .dot-green { background-color: #27c93f; }
+
+        .terminal-body {
+            font-family: var(--terminal-font);
+            font-size: 1rem;
+            color: var(--primary-color);
+            min-height: 150px;
+        }
+
+        .terminal-line { margin-bottom: 10px; }
+        .terminal-prompt { color: var(--secondary-color); }
+        .terminal-command { color: #fff; }
+        .terminal-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background-color: var(--primary-color);
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- CTA Section --- */
+        .cta {
+            background: linear-gradient(45deg, #1a1a2e, #16213e);
+            padding: 100px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+            opacity: 0.05;
+            animation: pulse 4s ease-in-out infinite;
+        }
+        .cta-title {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .cta-description {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        .cta .btn {
+            font-size: 1.3rem;
+            padding: 20px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background-color: #05050a;
+            padding: 40px 0;
+            text-align: center;
+            border-top: 1px solid #333;
+        }
+        .social-links a {
+            color: var(--text-color);
+            font-size: 1.5rem;
+            margin: 0 15px;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+        .social-links a:hover {
+            color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 3rem; }
+            .section-title { font-size: 2.2rem; }
+            .cta-title { font-size: 2.5rem; }
+            .features-grid { grid-template-columns: 1fr; }
+            .gift-box-container { gap: 30px; }
+            .protocols-list li { flex-direction: column; text-align: center; }
+            .protocols-list i { margin-right: 0; margin-bottom: 10px;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== PARTICLE BACKGROUND ========== -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- ========== HERO SECTION ========== -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title glitch" data-text="INFINITE FIRE HUB">INFINITE <span class="infinity-symbol">∞</span> KAKASHI HUB</h1>
+            <p class="hero-subtitle">Unlock Your Infinite Potential</p>
+            <a href="#cta" class="btn">Join Infinite hub x KAKASHI</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- ========== FEATURES: WHAT YOU GET SECTION ========== -->
+        <section id="features" class="section">
+            <div class="container">
+                <h2 class="section-title fade-in glitch-on-scroll" data-text="Infinite Possibilities">Infinite Possibilities</h2>
+                <p class="section-subtitle fade-in">This is more than a channel. It's your infinite arsenal for victory.</p>
+                
+                <div class="features-grid">
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon"><i class="fas fa-infinity"></i></div>
+                        <h3>Endless Giveaways</h3>
+                        <p>Infinite chances to win exclusive skintool, panel, and diamond tricks. Our rewards are as limitless as your ambition.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                        <h3>Meta Hacks</h3>
+                        <p>Hack beyond imaginations await, both paid and free, deal with Kakashi, stay safe and use it good, we decode it for infinite advantage.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon"><i class="fas fa-users"></i></div>
+                        <h3>Infinite Squad</h3>
+                        <p>Connect with an endless network of elite players. Form squads, share strategies, and dominate together.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon"><i class="fas fa-terminal"></i></div>
+                        <h3>Skill Injection</h3>
+                        <p>Pro-level guides to upgrade your aim, movement, and game sense. Inject the code for infinite skill growth.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                        <h3>Instant Updates</h3>
+                        <p>Be the first to know about events and codes. Stay ahead with real-time, infinite intel.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                        <h3>100% Secure</h3>
+                        <p>All our methods are safe and legit. Focus on infinite skill, not risky cheats.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PROTOCOLS / GUIDELINES SECTION ========== -->
+        <section class="section protocols">
+            <div class="container">
+                <h2 class="section-title fade-in glitch-on-scroll" data-text="Channel Protocols">Channel Protocols</h2>
+                <p class="section-subtitle fade-in">To maintain an elite environment, all members must follow these core directives.</p>
+                
+                <ul class="protocols-list">
+                    <li class="fade-in"><i class="fas fa-user-shield"></i> <strong>Respect is Mandate:</strong>  No toxicity, hate speech, or personal attacks. We're here to win, not to whine unless it was called for.</li>
+                    <li class="fade-in"><i class="fas fa-ban"></i> <strong>Stay Friendly:</strong> Making enemity with two or more admin or daring/hijacking gc result in an instant ban. It's not a playground for Hackers....It's a school</li>
+                    <li class="fade-in"><i class="fas fa-spam"></i> <strong>No Spamming:</strong> Keep the chat clean. No irrelevant links, memes (unless in a designated channel), or repeated messages or funtime, you get right?</li>
+                    <li class="fade-in"><i class="fas fa-hands-helping"></i> <strong>Contribute Positively:</strong> Help others, share your knowledge, and be a valuable part of the infinite community.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ========== GIVEAWAY SECTION ========== -->
+        <section class="section giveaway">
+            <div class="container">
+                <h2 class="section-title fade-in glitch-on-scroll" data-text="Infinite Rewards">Infinite Rewards</h2>
+                <p class="section-subtitle fade-in">Click the boxes to see what awaits. These could be yours, Join channel, MEGA GIVEAWAY IF GC/CHANNEL ENTERS NEW MILESTONE.</p>
+                
+                <div class="gift-box-container">
+                    <div class="gift-box fade-in"><i class="fas fa-gift"></i></div>
+                    <div class="gift-box fade-in"><i class="fas fa-gift"></i></div>
+                    <div class="gift-box fade-in"><i class="fas fa-gift"></i></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TERMINAL/HACKING SECTION ========== -->
+        <section class="section">
+            <div class="container">
+                <h2 class="section-title fade-in glitch-on-scroll" data-text="Inject The Code">Inject The Code</h2>
+                <p class="section-subtitle fade-in">This is the source of infinite power. Ready to upgrade your system?</p>
+                
+                <div class="terminal-section fade-in">
+                    <div class="terminal-header">
+                        <div class="terminal-dot dot-red"></div>
+                        <div class="terminal-dot dot-yellow"></div>
+                        <div class="terminal-dot dot-green"></div>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="terminal-line"><span class="terminal-prompt">user@kakashihacker1:~$</span> ./run_infinite_hack.sh</div>
+                        <div class="terminal-line">> Accessing infinite skill matrix...</div>
+                        <div class="terminal-line">> Patching premium hack file (60%)</div>
+                        <div class="terminal-line">> Upgrading aim precision... [OK]</div>
+                        <div class="terminal-line">> Loading infinite strategies... [OK]</div>
+                        <div class="terminal-line" id="typewriter"></div><span class="terminal-cursor"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== FINAL CALL TO ACTION (CTA) ========== -->
+        <section id="cta" class="section cta">
+            <div class="container">
+                <h2 class="cta-title fade-in">Ready for Infinity hub?</h2>
+                <p class="cta-description fade-in">Your journey never ends. Join the Infinite duo Hub and become legendary.</p>
+                <a href="https://whatsapp.com/channel/0029VbBXDTsFHWq2e6w5rn3u" class="btn fade-in">JOIN WHATSAPP / TELEGRAM</a> 
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <!-- Add your social media links here -->
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-discord"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+            <p>&copy; 2024 Infinite duo. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Particle Background Animation ---
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particlesArray = [];
+        const numberOfParticles = 100;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(0, 255, 204, 0.8)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            connectParticles();
+            requestAnimationFrame(animateParticles);
+        }
+        function connectParticles() {
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = Math.sqrt(Math.pow(particlesArray[a].x - particlesArray[b].x, 2) + Math.pow(particlesArray[a].y - particlesArray[b].y, 2));
+                    if (distance < 100) {
+                        ctx.strokeStyle = `rgba(0, 255, 204, ${0.2 * (1 - distance / 100)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        init();
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particlesArray.length = 0; // Clear array
+            init(); // Re-initialize
+        });
+
+        // --- Scroll Reveal Animation ---
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // --- Typewriter Effect ---
+        const text = '> System ready. Join the channel to execute infinite potential...';
+        const typewriterElement = document.getElementById('typewriter');
+        let index = 0;
+
+        function typeWriter() {
+            if (index < text.length) {
+                typewriterElement.innerHTML += text.charAt(index);
+                index++;
+                setTimeout(typeWriter, 50);
+            }
+        }
+
+        // Trigger typewriter effect when the terminal section is visible
+        const terminalSection = document.querySelector('.terminal-section');
+        const terminalObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                typeWriter();
+                terminalObserver.unobserve(terminalSection);
+            }
+        }, { threshold: 0.5 });
+
+        terminalObserver.observe(terminalSection);
+
+        // --- Gift Box Click Animation ---
+        const giftBoxes = document.querySelectorAll('.gift-box');
+        giftBoxes.forEach(box => {
+            box.addEventListener('click', () => {
+                box.classList.remove('unlocking');
+                void box.offsetWidth; // Trigger reflow to restart animation
+                box.classList.add('unlocking');
+                setTimeout(() => {
+                    box.classList.remove('unlocking');
+                }, 500);
+            });
+        });
+
+    </script>
+
+</body>
+</html>
